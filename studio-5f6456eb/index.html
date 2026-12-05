@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#17122e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NeonBounce">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>NeonBounce · Régie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17122e; --deep:#110d24; --panel:#211a42; --panel2:#2a2153; --line:#3a2f6b;
+  --txt:#f3eeff; --mut:#a99fd0; --dim:#7a70a6;
+  --ready:#5cf2c4; --plan:#b9a6ff; --late:#ffc857; --bad:#ff6b8b; --live:#ff4fd8;
+  --r-lg:28px; --r-md:18px; --r-sm:12px;
+  --display:"Unbounded",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--ink)}
+body{margin:0;color:var(--txt);font:15px/1.5 var(--body);
+  background:radial-gradient(1200px 600px at 85% -10%,#3a1f6d55,transparent 60%),radial-gradient(900px 500px at -10% 30%,#0f4a6a33,transparent 60%),var(--ink);
+  min-height:100vh;padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--plan);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;letter-spacing:-.01em}
+h2{font-size:20px}
+h3{font-size:15px}
+.mut{color:var(--mut)} .dim{color:var(--dim)}
+.small{font-size:13px}
+.top{display:flex;align-items:center;gap:12px;padding:16px 0 10px}
+.brand{font-family:var(--display);font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px}
+.brand i{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--live);position:relative;display:inline-block}
+.brand i::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--ready);left:3px;top:9px;animation:orbit 2.4s linear infinite;transform-origin:5px -1px}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.state{margin-left:auto;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:99px;background:var(--panel);font-weight:600;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ready);box-shadow:0 0 0 4px #5cf2c42a;flex:none}
+.warn .dot,.dot.warn{background:var(--late);box-shadow:0 0 0 4px #ffc8572a}
+.err .dot,.dot.err{background:var(--bad);box-shadow:0 0 0 4px #ff6b8b2a}
+.pause .dot,.dot.off{background:var(--dim);box-shadow:none}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--panel);margin:6px 0 26px}
+.tabs button{flex:1;padding:10px 14px;border-radius:99px;font-weight:700;font-size:14px;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:8px;position:relative}
+.tabs button[aria-selected=true]{background:var(--txt);color:var(--ink)}
+.tabs svg{width:18px;height:18px}
+.tabs .n[hidden]{display:none}
+.tabs .n{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--live);color:var(--ink);font-size:12px;display:grid;place-items:center}
+@media(max-width:760px){
+  .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;z-index:15;box-shadow:0 12px 40px #000a;background:#2a2153ee;backdrop-filter:blur(14px)}
+  .tabs button{flex-direction:column;gap:2px;font-size:11px;padding:8px 4px;border-radius:22px}
+  .tabs .n{position:absolute;top:2px;right:calc(50% - 26px);min-width:18px;height:18px;font-size:11px;padding:0 5px}
+}
+.view{display:none}
+.view.on{display:block}
+section{margin:0 0 34px}
+.sechead{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sechead p{margin:0;font-size:14px;color:var(--mut);flex-basis:100%}
+.box{padding:16px 18px;border-radius:var(--r-md);background:var(--panel)}
+.cols{display:grid;gap:30px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.health{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:var(--r-md);background:var(--panel);margin-bottom:26px}
+.health .dot{margin-top:7px}
+.health b{font-size:16px}
+.health ul{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:14px}
+.health.err{background:#3a1733}
+.health.warn{background:#33291e}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin:0 0 30px}
+@media(min-width:900px){.stage{grid-template-columns:300px minmax(0,1fr);align-items:center;gap:44px}}
+.screen{position:relative;width:min(300px,70vw);aspect-ratio:9/16;margin:0 auto;border-radius:32px;overflow:hidden;background:var(--deep);box-shadow:0 0 0 1px #ffffff14,0 30px 80px -20px var(--glow,#ff4fd8aa)}
+.screen video,.screen img{width:100%;height:100%;object-fit:cover;display:block}
+.screen .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--mut)}
+.sound{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:50%;background:#0008;backdrop-filter:blur(8px);display:grid;place-items:center}
+.sound svg{width:18px;height:18px}
+.ring{display:flex;align-items:center;gap:22px}
+.arena{width:112px;height:112px;flex:none}
+.arena .track{fill:none;stroke:var(--line);stroke-width:5}
+.arena .arc{fill:none;stroke:url(#g);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.count{font-family:var(--display);font-weight:700;font-size:clamp(32px,6vw,50px);line-height:1;font-variant-numeric:tabular-nums}
+.count small{font-size:.45em;font-weight:500;color:var(--mut);margin-left:4px}
+.when{color:var(--mut);margin-top:6px}
+.hero-title{font-size:clamp(21px,3vw,30px);margin:20px 0 6px;line-height:1.15;max-width:24ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:var(--panel);font-size:13px;font-weight:600;color:var(--mut)}
+.chip b{color:var(--txt);font-weight:700}
+.chip .sw{width:10px;height:10px;border-radius:50%}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 17px;border-radius:99px;background:var(--panel2);font-weight:700;font-size:14px}
+.btn svg{width:17px;height:17px}
+.btn.primary{background:var(--txt);color:var(--ink)}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.lock{font-size:13px;color:var(--dim);margin-top:10px}
+.daylist{display:flex;flex-direction:column;gap:8px}
+.slot{display:grid;grid-template-columns:64px 46px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 14px 10px 10px;border-radius:var(--r-md);background:var(--panel);text-align:left;width:100%}
+.slot .h{font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;text-align:center}
+.slot img,.slot .ph{width:46px;height:82px;border-radius:10px;object-fit:cover;background:var(--deep);display:block}
+.slot .info{min-width:0}
+.slot .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .info span{font-size:13px;color:var(--mut)}
+.tag{padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--deep);white-space:nowrap}
+.t-ok{color:var(--ready)} .t-plan{color:var(--plan)} .t-late{color:var(--late)} .t-bad{color:var(--bad)} .t-mut{color:var(--mut)}
+.todo{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:14px;padding:10px;border-radius:var(--r-md);background:var(--panel)}
+.row img{width:44px;height:78px;object-fit:cover;border-radius:10px;flex:none;background:var(--deep)}
+.row .info{min-width:0;flex:1}
+.row .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .info span{font-size:13px;color:var(--mut)}
+.check{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.check svg{width:16px;height:16px;opacity:0}
+.check.on{background:var(--ready);border-color:var(--ready);color:var(--ink)}
+.check.on svg{opacity:1}
+.allgood{padding:20px;border-radius:var(--r-md);background:var(--panel);color:var(--mut)}
+.days{display:flex;flex-direction:column;gap:26px}
+.day h3{font-family:var(--body);font-size:15px;font-weight:700;margin:0 0 10px}
+.day h3 span{color:var(--mut);font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{text-align:left;position:relative}
+.card .pic{aspect-ratio:9/16;border-radius:var(--r-md);overflow:hidden;background:var(--panel);position:relative;box-shadow:inset 0 0 0 1.5px var(--edge,#ffffff10)}
+.card .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.card .t{font-family:var(--display);font-size:18px;font-weight:700;margin-top:8px;font-variant-numeric:tabular-nums}
+.card .l{font-size:13px;color:var(--mut);line-height:1.3;margin-top:1px}
+.card .badge{position:absolute;left:8px;top:8px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:#000a;backdrop-filter:blur(6px)}
+.card .pos{position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;background:#000a;font-size:12px;font-weight:700;display:grid;place-items:center}
+.card.dragging{opacity:.4}
+.card.over .pic{box-shadow:inset 0 0 0 2px var(--plan)}
+.placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:center;font-size:12px;color:var(--mut)}
+.mini-arena{width:54px;height:54px;border-radius:50%;border:2px solid var(--line);position:relative}
+.mini-arena i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--sw,var(--plan));left:20px;top:4px;animation:bounce 1.1s cubic-bezier(.5,0,.5,1) infinite alternate}
+.mini-arena.still i{animation:none;top:20px}
+@keyframes bounce{to{transform:translateY(32px)}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mut);margin-bottom:18px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{padding:14px 16px;border-radius:var(--r-md);background:var(--panel)}
+.kpi .v{font-family:var(--display);font-size:clamp(20px,3vw,28px);font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .k{font-size:13px;color:var(--mut)}
+.kpi .d{font-size:12px;font-weight:700;color:var(--ready)}
+.kpi .d.neg{color:var(--bad)}
+.spark svg{width:100%;height:130px;display:block;margin-top:10px}
+.spark .cap{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:6px}
+.formats{display:flex;flex-direction:column;gap:9px}
+.fmt{display:grid;grid-template-columns:140px minmax(0,1fr) 60px;align-items:center;gap:10px;font-size:13px}
+.fmt .bar{height:10px;border-radius:99px;background:var(--deep);overflow:hidden}
+.fmt .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--plan),var(--live))}
+.fmt .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.fmt .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.pub .pic{aspect-ratio:9/16;border-radius:var(--r-md);overflow:hidden;background:var(--panel);position:relative}
+.pub .pic img{width:100%;height:100%;object-fit:cover}
+.pub .views{position:absolute;left:8px;bottom:8px;padding:3px 9px;border-radius:99px;background:#000a;backdrop-filter:blur(6px);font-size:12px;font-weight:700}
+.pub b{display:block;margin-top:8px;font-size:14px;line-height:1.3}
+.pub span{font-size:12px;color:var(--mut)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.stepc{padding:16px;border-radius:var(--r-md);background:var(--panel)}
+.stepc .num{width:28px;height:28px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-weight:700;font-size:13px;margin-bottom:10px}
+.stepc b{display:block;margin-bottom:4px}
+.stepc p{margin:0;font-size:13px;color:var(--mut)}
+.stepc .big{font-family:var(--display);font-size:20px;font-weight:700;margin-top:10px}
+.table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.table th{text-align:left;font-weight:600;color:var(--mut);font-size:12px;padding:0 10px 8px}
+.table td{padding:10px;border-top:1px solid var(--line);vertical-align:middle}
+.table td:first-child,.table th:first-child{padding-left:0}
+.ok{color:var(--ready)} .ko{color:var(--bad)} .run{color:var(--plan)}
+.scroll{overflow-x:auto}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:var(--r-md);background:var(--panel2);margin:12px 0 16px}
+.sw2{width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw2::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--txt);top:3px;left:3px;transition:left .2s}
+.sw2.on{background:var(--late)} .sw2.on::after{left:25px}
+.field{display:flex;align-items:center;gap:10px;margin:8px 0}
+.field input[type=time]{background:var(--panel2);border:0;border-radius:var(--r-sm);padding:10px 12px;color-scheme:dark;font-weight:700;font-size:16px}
+.field input[type=password]{flex:1;min-width:0;background:var(--panel2);border:0;border-radius:var(--r-sm);padding:12px 14px;font-size:15px}
+.note{font-size:13px;color:var(--mut)}
+.steps{padding-left:20px;color:var(--mut);font-size:14px}
+.steps b{color:var(--txt)}
+.scrim{position:fixed;inset:0;background:#05031099;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--panel);border-radius:28px 28px 0 0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:21}
+.sheet.on{transform:translateY(0)}
+@media(min-width:760px){.sheet{left:50%;right:auto;width:560px;bottom:auto;top:50%;border-radius:28px;transform:translate(-50%,-40%);opacity:0;pointer-events:none;transition:all .22s}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet h2{margin-bottom:4px}
+.detail{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;margin:14px 0 18px}
+.detail .screen{width:150px;border-radius:22px;margin:0}
+.facts{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.facts div span{display:block;color:var(--mut);font-size:12px}
+.move{display:flex;gap:10px;margin:0 0 12px}
+.move .btn{flex:1;justify-content:center}
+.sheet .acts .btn{flex:1 1 140px;justify-content:center}
+.recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.recipes button{padding:12px 14px;border-radius:var(--r-sm);background:var(--panel2);text-align:left;font-weight:600;font-size:14px}
+.recipes button.cur{box-shadow:inset 0 0 0 2px var(--plan)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 140px));visibility:hidden;background:var(--txt);color:var(--ink);padding:12px 18px;border-radius:99px;font-weight:700;font-size:14px;transition:transform .25s;z-index:30;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+@media(min-width:761px){.toast{bottom:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#5cf2c4"/></linearGradient>
+</defs></svg>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><i aria-hidden="true"></i>NeonBounce</div>
+    <button class="state" id="state" aria-label="Voir l'état du robot"><span class="dot"></span><span id="stateTxt">Chargement</span></button>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-v="jour" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Aujourd'hui<span class="n" id="nJour" hidden></span></button>
+    <button role="tab" data-v="programme" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Programme</button>
+    <button role="tab" data-v="resultats" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Résultats</button>
+    <button role="tab" data-v="robot" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/></svg>Robot<span class="n" id="nRobot" hidden></span></button>
+  </nav>
+
+  <main class="view on" id="v-jour" role="tabpanel">
+    <div id="health"></div>
+    <div class="stage" id="stage"></div>
+    <div class="cols">
+      <section><div class="sechead"><h2>La journée</h2><p>Les sorties d'aujourd'hui et leur état réel.</p></div><div class="daylist" id="today"></div></section>
+      <section><div class="sechead"><h2>À faire</h2><p>Poste sur TikTok la vidéo reçue sur Telegram. Le robot la repère sur ton compte, ou coche-la toi-même.</p></div><div class="todo" id="todo"></div></section>
+    </div>
+  </main>
+
+  <main class="view" id="v-programme" role="tabpanel">
+    <section>
+      <div class="sechead"><h2>Programme</h2><p id="progHint"></p></div>
+      <div class="legend">
+        <span><i style="background:var(--ready)"></i>Prête : fabriquée, aperçu visible</span>
+        <span><i style="background:var(--plan)"></i>En fabrication, environ 8 min</span>
+        <span><i style="background:var(--mut)"></i>À fabriquer : se fait la veille</span>
+        <span><i style="background:var(--bad)"></i>Échec : refais-la ou change de format</span>
+      </div>
+      <div id="pausedNote"></div>
+      <div class="days" id="days"></div>
+    </section>
+  </main>
+
+  <main class="view" id="v-resultats" role="tabpanel">
+    <section>
+      <div class="sechead"><h2>Résultats</h2><p>Mis à jour toutes les 15 minutes pour YouTube, toutes les 4 heures pour TikTok.</p></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="cols"><div class="box spark" id="spark"></div><div class="box formats" id="formats"></div></div>
+    </section>
+    <section>
+      <div class="sechead"><h2>Vidéos sorties</h2><span class="mut" id="pubCount"></span><p>Vues cumulées YouTube et TikTok. Touche une vidéo pour l'ouvrir.</p></div>
+      <div class="grid" id="published"></div>
+    </section>
+  </main>
+
+  <main class="view" id="v-robot" role="tabpanel">
+    <section><div class="sechead"><h2>Comment ça marche</h2><p>Le robot tourne sur GitHub : ton ordinateur peut rester éteint.</p></div><div class="flow" id="flow"></div></section>
+    <section><div class="sechead"><h2>Envois par plateforme</h2><p>Ce que chaque vidéo a reçu. Un échec est aussi signalé sur Telegram.</p></div><div class="box scroll" id="sends"></div></section>
+    <section><div class="sechead"><h2>Derniers passages du robot</h2><p>Publication à chaque créneau, fabrication après chaque sortie, suivi toutes les 4 heures.</p></div><div class="box scroll" id="runs"></div></section>
+    <section><div class="sechead"><h2>Réglages</h2></div><div class="cols"><div class="box" id="settingsSched"></div><div class="box" id="settingsKey"></div></div></section>
+    <p class="note" id="foot"></p>
+  </main>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const THEME={neon_night:["#00e5ff","Nuit néon"],sunset:["#ff8a3d","Coucher de soleil"],ocean:["#2ec4ff","Océan"],candy:["#ff7ac8","Bonbon"],
+  mono_paper:["#e9e4d8","Papier"],matrix:["#39ff6a","Matrix"],gold_luxe:["#e8c15a","Or"],ice:["#a8e8ff","Glace"],lava:["#ff4a1c","Lave"],
+  vapor:["#ff5bd7","Vapor"],forest:["#5be38a","Forêt"],retro_cream:["#f2c28b","Rétro"]};
+const TZ="Europe/Paris";
+const S={data:null,queue:null,schedule:null,posted:null,sha:{},token:null,drag:null,view:"jour"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+function parts(d){const o={};new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).forEach(p=>o[p.type]=p.value);return o}
+function parisDate(day,hm){const [y,m,d]=day.split("-").map(Number),[h,mi]=hm.split(":").map(Number);let t=Date.UTC(y,m-1,d,h,mi);
+  for(let i=0;i<2;i++){const p=parts(new Date(t));t+=Date.UTC(y,m-1,d,h,mi)-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute)}return new Date(t)}
+const dayKey=d=>{const p=parts(d);return `${p.year}-${p.month}-${p.day}`};
+const addDays=(k,n)=>{const d=new Date(k+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const hm=d=>{const p=parts(d);return `${+p.hour}h${p.minute}`};
+const slotKey=d=>{const p=parts(d);return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`};
+function dayName(k){const t=dayKey(new Date());if(k===t)return "Aujourd'hui";if(k===addDays(t,1))return "Demain";if(k===addDays(t,-1))return "Hier";
+  return new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,weekday:"long",day:"numeric",month:"long"}).format(new Date(k+"T12:00:00Z")).replace(/^./,c=>c.toUpperCase())}
+const when=d=>`${dayName(dayKey(d)).toLowerCase()} à ${hm(d)}`;
+function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60e3);if(m<1)return "à l'instant";if(m<60)return `il y a ${m} min`;const h=Math.round(m/60);if(h<24)return `il y a ${h} h`;return `il y a ${Math.round(h/24)} j`}
+const nf=n=>n==null||Number.isNaN(n)?"–":new Intl.NumberFormat("fr-FR").format(n);
+const label=r=>(S.data?.recipes||[]).find(x=>x.id===r)?.label||r;
+const isPosted=p=>!!(p.tt||S.posted[p.key]);
+const views=p=>(p.youtube?.views??0)+(p.tt?.views??0);
+const hasViews=p=>p.youtube?.views!=null||p.tt?.views!=null;
+function toast(msg,ms=3200){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),ms)}
+const ICON={
+  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>',
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',
+  sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+};
+
+/* GitHub en direct, avec ta cle */
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+async function gh(path,opts={}){
+  const r=await fetch(`https://api.github.com/repos/${S.data.repo}/${path}`,{...opts,cache:"no-store",headers:{Authorization:`Bearer ${S.token}`,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opts.headers||{})}});
+  if(r.status===401)throw new Error("Clé GitHub refusée : vérifie-la dans l'onglet Robot");
+  if(r.status===403)throw new Error("Ta clé n'a pas les droits nécessaires (Contents, Actions, Workflows)");
+  return r}
+async function readFile(path,fallback){const r=await gh(`contents/${path}?ref=main`);if(r.status===404){S.sha[path]=null;return structuredClone(fallback)}
+  if(!r.ok)throw new Error(`Lecture de ${path} impossible (${r.status})`);const j=await r.json();S.sha[path]=j.sha;return JSON.parse(b64d(j.content))??fallback}
+async function readText(path){const r=await gh(`contents/${path}?ref=main`);if(!r.ok)throw new Error(`Lecture de ${path} impossible`);const j=await r.json();S.sha[path]=j.sha;return b64d(j.content)}
+async function writeFile(path,content,message){const body={message,content:b64e(typeof content==="string"?content:JSON.stringify(content,null,1)+"\n"),branch:"main"};
+  if(S.sha[path])body.sha=S.sha[path];const r=await gh(`contents/${path}`,{method:"PUT",body:JSON.stringify(body)});
+  if(r.status===409||r.status===422)return false;if(!r.ok)throw new Error(`Enregistrement impossible (${r.status})`);S.sha[path]=(await r.json()).content.sha;return true}
+async function mutate(path,fallback,fn,message){for(let i=0;i<6;i++){const obj=await readFile(path,fallback);const next=fn(structuredClone(obj))??obj;
+  if(JSON.stringify(next)===JSON.stringify(obj))return obj;if(await writeFile(path,next,message))return next;await new Promise(r=>setTimeout(r,600*(i+1)))}
+  throw new Error("Quelqu'un a modifié la file en même temps, réessaie")}
+async function prepareNow(){const r=await gh("actions/workflows/prepare.yml/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});if(!r.ok&&r.status!==204)throw new Error("Impossible de lancer la fabrication")}
+async function loadLive(){if(!S.token)return;try{const [q,s,p]=await Promise.all([readFile("queue.json",{items:[]}),readFile("schedule.json",{}),readFile("posted.json",{})]);
+  S.queue=q;S.schedule={...S.data.schedule,...s};S.posted=p}catch(e){toast(e.message,5000)}}
+async function loadData(){const r=await fetch(`data.json?t=${Date.now()}`,{cache:"no-store"});S.data=await r.json();
+  if(!S.token){S.queue={items:S.data.queue};S.schedule=S.data.schedule;S.posted=S.data.posted||{}}
+  else{S.queue??={items:S.data.queue};S.schedule??=S.data.schedule;S.posted??=S.data.posted||{}}}
+
+/* calculs */
+const mediaOf=it=>{const m=(S.data.queue||[]).find(x=>x.id===it.id);return m&&m.asset===it.asset&&m.preview?m:null};
+function items(){const sch=S.schedule||{slots:[]},slots=[...(sch.slots||[])].sort(),done=new Set(S.data.done||[]),since=sch.since||"",now=Date.now(),q=S.queue.items||[],out=[];
+  let k=addDays(dayKey(new Date()),-1);
+  for(let d=0;d<40&&out.length<q.length;d++,k=addDays(k,1))for(const s of slots){const t=parisDate(k,s),key=slotKey(t);
+    if(done.has(key)||(since&&key<since)||t.getTime()+4*3600e3<now)continue;if(out.length<q.length)out.push(t)}
+  return q.map((it,i)=>({...it,at:sch.paused?null:out[i]||null,pos:i}))}
+function todaySlots(list){const today=dayKey(new Date()),sch=S.schedule||{slots:[]},done=new Set(S.data.done||[]),since=sch.since||"",rows=[];
+  (S.data.published||[]).filter(p=>dayKey(new Date(p.at))===today).forEach(p=>rows.push({kind:"out",at:new Date(p.due||p.at),real:new Date(p.at),p}));
+  list.filter(it=>it.at&&dayKey(it.at)===today).forEach(it=>rows.push({kind:it.at<Date.now()?"late":"next",at:it.at,it}));
+  for(const s of sch.slots||[]){const t=parisDate(today,s),key=slotKey(t);
+    if(!done.has(key)&&!(since&&key<since)&&t.getTime()+4*3600e3<Date.now()&&!rows.some(r=>Math.abs(r.at-t)<60e3))rows.push({kind:"miss",at:t})}
+  return rows.sort((a,b)=>a.at-b.at)}
+function health(list){const head=list[0],issues=[...(S.data.alerts||[])];
+  if(S.schedule.paused)return {cls:"pause",short:"En pause",title:"En pause",lines:["Plus rien ne sort. Relance la publication dans l'onglet Robot, rubrique Réglages."]};
+  list.filter(i=>i.status==="failed"&&i.at&&i.at-Date.now()<36*3600e3).forEach(i=>issues.push(`Fabrication ratée pour ${label(i.recipe)} (sortie ${when(i.at)}) : refais-la ou change de format dans Programme`));
+  const failedRun=(S.data.runs||[]).slice(0,3).find(r=>r.conclusion==="failure");
+  if(failedRun)issues.push(`Un passage « ${failedRun.kind} » du robot a échoué ${ago(failedRun.created)} : détail dans l'onglet Robot`);
+  if(issues.length)return {cls:"err",short:issues.length>1?`${issues.length} problèmes`:"1 problème",title:`${issues.length} point${issues.length>1?"s":""} à regarder`,lines:issues};
+  if(head&&head.at&&head.status!=="ready"&&head.at-Date.now()<3*3600e3)return {cls:"warn",short:"À surveiller",title:"La prochaine vidéo n'est pas encore prête",lines:[`Elle sort ${when(head.at)}. Si la fabrication n'est pas finie à temps, le robot la fabrique au moment de la sortie, avec quelques minutes de retard.`]};
+  const ready=list.filter(i=>i.status==="ready").length,last=(S.data.runs||[]).find(r=>r.status==="completed");
+  return {cls:"",short:"Tout roule",title:"Tout roule",lines:[`${ready} vidéo${ready>1?"s":""} prête${ready>1?"s":""} d'avance`+(last?`. Dernier passage du robot ${ago(last.updated)}.`:".")]}}
+function statusOf(it){if(it.status==="ready")return ["Prête","t-ok","var(--ready)"];if(it.status==="rendering")return ["En fabrication","t-plan","var(--plan)"];
+  if(it.status==="failed")return ["Échec","t-bad","var(--bad)"];return ["À fabriquer","t-mut","var(--mut)"]}
+function placeholder(it){const sw=THEME[it.theme]?.[0],soon=it.at&&it.at-Date.now()<26*3600e3,moving=it.status==="rendering";
+  const txt=it.status==="rendering"?`En fabrication${it.started?`, lancée ${ago(it.started)}`:""}`:it.status==="failed"?(esc(it.error)||"Échec de fabrication"):it.status==="ready"?"Prête, l'aperçu arrive":soon?"Fabrication en attente":"Fabriquée la veille de sa sortie";
+  return `<div class="placeholder"><div class="mini-arena ${moving?"":"still"}" style="${sw?`--sw:${sw}`:""}"><i></i></div><span>${txt}</span></div>`}
+
+/* rendu */
+function render(){const list=items(),h=health(list);
+  const st=$("#state");st.className="state "+h.cls;$("#stateTxt").textContent=h.short;
+  const todo=(S.data.published||[]).filter(p=>!p.errors.length&&!isPosted(p)).length;$("#nJour").hidden=!todo;$("#nJour").textContent=todo;
+  const bad=(S.data.runs||[]).slice(0,3).filter(r=>r.conclusion==="failure").length;$("#nRobot").hidden=!bad;$("#nRobot").textContent=bad;
+  $("#health").innerHTML=`<div class="health ${h.cls}"><span class="dot ${h.cls==="pause"?"off":h.cls}"></span><div><b>${esc(h.title)}</b><ul>${h.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div></div>`;
+  renderStage(list[0]);renderToday(list);renderTodo();renderProgram(list);renderResults();renderPublished();renderRobot(list)}
+function actionButtons(){const dis=S.token?"":"disabled";
+  return `<button class="btn" data-a="redo" ${dis}>${ICON.redo}Refaire</button><button class="btn" data-a="format" ${dis}>${ICON.swap}Changer de format</button><button class="btn danger" data-a="remove" ${dis}>${ICON.trash}Retirer</button>`}
+function bindActions(root,it){root.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(!S.token){closeSheet();go("robot");return}
+  ({redo:()=>doRedo(it),format:()=>openFormats(it),remove:()=>doRemove(it),left:()=>doMove(it,-1),right:()=>doMove(it,1)})[b.dataset.a]()})}
+const lockNote=()=>S.token?"":`<div class="lock">Pour modifier, ajoute ta clé GitHub dans l'onglet Robot, rubrique Réglages.</div>`;
+function renderStage(head){const st=$("#stage");
+  if(!head){st.innerHTML=`<div class="screen"><div class="empty">La file est vide. Le robot la complète au prochain passage.</div></div>`;return}
+  const pv=mediaOf(head),glow=THEME[head.theme]?.[0]||"#ff4fd8",[sl,sc]=statusOf(head);
+  const scr=pv?`<video id="heroVid" src="${esc(pv.preview)}" poster="${esc(pv.thumb)}" autoplay muted loop playsinline></video><button class="sound" id="snd" aria-label="Activer le son">${ICON.mute}</button>`:placeholder(head);
+  st.innerHTML=`<div class="screen" style="--glow:${glow}aa">${scr}</div><div><div class="mut small">Prochaine sortie</div>
+    <div class="ring"><svg class="arena" viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="arc" id="arc" cx="60" cy="60" r="52" transform="rotate(-90 60 60)" stroke-dasharray="326.7" stroke-dashoffset="326.7"/><circle id="ball" r="7" fill="#f3eeff"/></svg>
+      <div><div class="count" id="count">–</div><div class="when" id="when"></div></div></div>
+    <h1 class="hero-title">${esc(head.title||label(head.recipe))}</h1>
+    <div class="chips"><span class="chip ${sc}">${sl}</span><span class="chip">Format <b>${esc(label(head.recipe))}</b></span>
+      ${head.theme?`<span class="chip"><span class="sw" style="background:${THEME[head.theme]?.[0]}"></span>${esc(THEME[head.theme]?.[1]||head.theme)}</span>`:""}
+      ${head.duration?`<span class="chip"><b>${Math.round(head.duration)} s</b></span>`:""}
+      ${head.melody?`<span class="chip">Musique <b>${esc(head.melody.replace(/_/g," "))}</b></span>`:""}</div>
+    <div class="acts">${actionButtons()}</div>${lockNote()}</div>`;
+  bindActions(st,head);
+  const snd=$("#snd");if(snd)snd.onclick=()=>{const v=$("#heroVid");v.muted=!v.muted;snd.innerHTML=v.muted?ICON.mute:ICON.sound;snd.setAttribute("aria-label",v.muted?"Activer le son":"Couper le son")};
+  tick()}
+function tick(){const head=items()[0],c=$("#count"),w=$("#when");if(!c||!head)return;
+  if(!head.at){c.textContent="Pause";w.textContent="Aucune sortie tant que la pause est active";return}
+  const ms=head.at-Date.now();
+  if(ms<=0){c.textContent="Maintenant";w.textContent=`Prévue à ${hm(head.at)} : le robot la publie à son prochain passage`}
+  else{const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3);c.innerHTML=h?`${h}<small>h</small> ${String(m).padStart(2,"0")}<small>min</small>`:`${m}<small>min</small>`;w.textContent=`Sortie ${when(head.at)}`}
+  const f=Math.max(0,Math.min(1,1-ms/(6*3600e3))),arc=$("#arc"),ball=$("#ball");
+  if(arc){arc.style.strokeDashoffset=326.7*(1-f);const a=-Math.PI/2+f*2*Math.PI;ball.setAttribute("cx",60+52*Math.cos(a));ball.setAttribute("cy",60+52*Math.sin(a))}}
+function renderToday(list){const rows=todaySlots(list);
+  $("#today").innerHTML=rows.length?rows.map(r=>{
+    if(r.kind==="out"){const p=r.p,late=p.delay>20;
+      return `<a class="slot" href="${esc(p.youtube?.url||"#")}" target="_blank" rel="noopener"><span class="h">${hm(r.at)}</span>${p.thumb?`<img src="${esc(p.thumb)}" alt="">`:`<span class="ph"></span>`}
+        <span class="info"><b>${esc(p.title)}</b><span>Sortie à ${hm(r.real)}${late?`, ${p.delay} min de retard`:""}${hasViews(p)?`, ${nf(views(p))} vues`:""}</span></span>
+        <span class="tag ${p.errors.length?"t-bad":late?"t-late":"t-ok"}">${p.errors.length?"Envoi incomplet":late?"Sortie en retard":"Sortie"}</span></a>`}
+    if(r.kind==="miss")return `<div class="slot"><span class="h">${hm(r.at)}</span><span class="ph"></span><span class="info"><b>Créneau manqué</b><span>Le robot n'a pas été lancé à temps</span></span><span class="tag t-bad">Manquée</span></div>`;
+    const it=r.it,pv=mediaOf(it),[s,c]=statusOf(it);
+    return `<button class="slot" data-id="${esc(it.id)}"><span class="h">${hm(r.at)}</span>${pv?`<img src="${esc(pv.thumb)}" alt="">`:`<span class="ph"></span>`}
+      <span class="info"><b>${esc(it.title||label(it.recipe))}</b><span>${r.kind==="late"?"En attente du robot, qui a 4 h pour rattraper":`${esc(label(it.recipe))}, ${s.toLowerCase()}`}</span></span>
+      <span class="tag ${r.kind==="late"?"t-late":c}">${r.kind==="late"?"En retard":"À venir"}</span></button>`}).join("")
+    :`<div class="allgood">${S.schedule.paused?"En pause : aucune sortie aujourd'hui.":"Aucune sortie prévue aujourd'hui."}</div>`;
+  $("#today").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const it=list.find(x=>x.id===b.dataset.id);if(it)openDetail(it)})}
+function renderTodo(){const list=(S.data.published||[]).filter(p=>!p.errors.length&&!isPosted(p)),done=(S.data.published||[]).filter(isPosted).length;
+  $("#todo").innerHTML=list.length?list.map(p=>`<div class="row">${p.thumb?`<img src="${esc(p.thumb)}" alt="">`:`<img alt="">`}
+      <div class="info"><b>${esc(p.title)}</b><span>Sortie ${when(new Date(p.at))}</span></div>
+      <button class="check" data-k="${esc(p.key)}" aria-label="Marquer « ${esc(p.title)} » comme postée sur TikTok">${ICON.ok}</button></div>`).join("")
+    :`<div class="allgood">Rien à faire${done?` : ${done} vidéo${done>1?"s":""} postée${done>1?"s":""} sur TikTok`:""}. La prochaine arrivera sur Telegram à sa sortie.</div>`;
+  $("#todo").querySelectorAll(".check").forEach(b=>b.onclick=()=>togglePosted(b.dataset.k,b))}
+function renderProgram(list){
+  $("#pausedNote").innerHTML=S.schedule.paused?`<div class="health pause"><span class="dot off"></span><div><b>En pause</b><ul><li>Rien ne sort tant que tu ne relances pas la publication (onglet Robot).</li></ul></div></div>`:"";
+  $("#progHint").textContent=S.token?"Touche une vidéo pour la voir, la déplacer, la refaire ou changer son format. Sur ordinateur, tu peux aussi la glisser sur une autre.":"Touche une vidéo pour la voir. Pour modifier, ajoute ta clé GitHub dans l'onglet Robot.";
+  const byDay=new Map();list.forEach(it=>{const k=it.at?dayKey(it.at):"later";if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(it)});
+  $("#days").innerHTML=[...byDay].map(([k,arr])=>{const ready=arr.filter(i=>i.status==="ready").length;
+    return `<div class="day"><h3>${k==="later"?"Sans date":dayName(k)} <span>${arr.length} vidéo${arr.length>1?"s":""}${ready?`, ${ready} prête${ready>1?"s":""}`:""}</span></h3><div class="cards">${
+    arr.map(it=>{const pv=mediaOf(it),[b,,col]=statusOf(it),edge=THEME[it.theme]?.[0];
+      return `<button class="card" draggable="${S.token?"true":"false"}" data-i="${it.pos}" aria-label="${esc(label(it.recipe))}${it.at?", "+when(it.at):""}">
+        <div class="pic" style="${edge?`--edge:${edge}55`:""}">${pv?`<img src="${esc(pv.thumb)}" alt="" loading="lazy">`:placeholder(it)}<span class="badge" style="color:${col}">${b}</span><span class="pos">${it.pos+1}</span></div>
+        <div class="t">${it.at?hm(it.at):"–"}</div><div class="l">${esc(it.status==="ready"&&it.title?it.title:label(it.recipe))}</div></button>`}).join("")}</div></div>`}).join("");
+  $("#days").querySelectorAll(".card").forEach(c=>{const it=list[+c.dataset.i];c.onclick=()=>openDetail(it);
+    c.addEventListener("dragstart",e=>{S.drag=+c.dataset.i;c.classList.add("dragging");e.dataTransfer.effectAllowed="move"});
+    c.addEventListener("dragend",()=>{c.classList.remove("dragging");document.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))});
+    c.addEventListener("dragover",e=>{e.preventDefault();c.classList.add("over")});c.addEventListener("dragleave",()=>c.classList.remove("over"));
+    c.addEventListener("drop",e=>{e.preventDefault();const from=S.drag,to=+c.dataset.i;S.drag=null;if(from!=null&&from!==to)doReorder(from,to)})})}
+function renderResults(){const i=S.data.insights||{},st=S.data.stats||[],pubs=S.data.published||[],tt=S.data.tiktok||{};
+  const pct=(a,b)=>a==null||b==null||!b?"":`<div class="d ${a<b?"neg":""}">${a>=b?"+":""}${Math.round((a-b)*100/b)} % vs semaine d'avant</div>`;
+  const yt=pubs.reduce((s,p)=>s+(p.youtube?.views||0),0),withV=pubs.filter(hasViews),avg=withV.length?Math.round(withV.reduce((s,p)=>s+views(p),0)/withV.length):null;
+  const ttOk=tt.views!=null;
+  $("#kpis").innerHTML=`<div class="kpi"><div class="v">${nf(i.views_week??yt)}</div><div class="k">vues YouTube ${i.views_week!=null?"sur 7 jours":"au total"}</div>${pct(i.views_week,i.views_prev)}</div>
+    <div class="kpi"><div class="v">${ttOk?nf(tt.views):"–"}</div><div class="k">vues TikTok au total</div>${ttOk?"":`<div class="d neg">${tt.error?"en attente de la reconnexion TikTok":"pas encore lues"}</div>`}</div>
+    <div class="kpi"><div class="v">${nf(S.data.subs)}${tt.followers!=null?` <small class="mut" style="font-size:.5em">+ ${nf(tt.followers)}</small>`:""}</div><div class="k">abonnés YouTube${tt.followers!=null?" + TikTok":""}</div>${i.subs_gain!=null?`<div class="d ${i.subs_gain<0?"neg":""}">${i.subs_gain>=0?"+":""}${i.subs_gain} sur YouTube en 7 jours</div>`:""}</div>
+    <div class="kpi"><div class="v">${nf(avg)}</div><div class="k">vues par vidéo${ttOk?", toutes plateformes":""}</div></div>`;
+  const pts=st.slice(-21);
+  if(pts.length<2)$("#spark").innerHTML=`<h3>Vues YouTube par jour</h3><p class="mut small">La courbe démarre demain : chaque jour, le robot note le total des vues, et la courbe montre ce qui a été gagné dans la journée.</p>`;
+  else{const W=600,H=130,max=Math.max(...pts.map(p=>p.gain),1),xy=pts.map((p,k)=>[k*(W/(pts.length-1)),H-8-(p.gain/max)*(H-24)]),path=xy.map((p,k)=>(k?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+    $("#spark").innerHTML=`<h3>Vues YouTube par jour</h3><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Vues YouTube gagnées par jour">
+      <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4fd8" stop-opacity=".35"/><stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/></linearGradient></defs>
+      <path d="${path} L ${W} ${H} L 0 ${H} Z" fill="url(#fill)"/><path d="${path}" fill="none" stroke="#ff4fd8" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+      ${xy.map((p,k)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#f3eeff"><title>${pts[k].day} : ${nf(pts[k].gain)} vues</title></circle>`).join("")}</svg>
+      <div class="cap"><span>${pts[0].day.slice(5).split("-").reverse().join("/")}</span><span>${pts.at(-1).day.slice(5).split("-").reverse().join("/")}</span></div>`}
+  const by={};pubs.forEach(p=>{if(hasViews(p))(by[p.label]??=[]).push(views(p))});
+  const rows=Object.entries(by).map(([k,v])=>[k,Math.round(v.reduce((a,b)=>a+b,0)/v.length),v.length]).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...rows.map(r=>r[1]));
+  $("#formats").innerHTML=`<h3>Vues moyennes par format${ttOk?" (YouTube + TikTok)":""}</h3>`+(rows.length?rows.map(([k,v,n])=>`<div class="fmt"><span class="name" title="${esc(k)}, ${n} vidéo${n>1?"s":""}">${esc(k)}</span><span class="bar"><i style="width:${Math.max(4,v*100/mx)}%"></i></span><span class="n">${nf(v)}</span></div>`).join(""):`<p class="mut small">Apparaît après les premières sorties.</p>`)}
+function renderPublished(){const p=S.data.published||[];$("#pubCount").textContent=p.length?`${p.length} vidéo${p.length>1?"s":""}`:"";
+  $("#published").innerHTML=p.map(v=>`<a class="pub" href="${esc(v.youtube?.url||v.tt?.url||"#")}" target="_blank" rel="noopener"><div class="pic">${v.thumb?`<img src="${esc(v.thumb)}" alt="" loading="lazy">`:""}${hasViews(v)?`<span class="views">${nf(views(v))} vues</span>`:""}</div>
+    <b>${esc(v.title)}</b><span>${dayName(dayKey(new Date(v.at)))}, ${hm(new Date(v.at))}</span>
+    <span style="display:block">YouTube ${nf(v.youtube?.views)} · TikTok ${v.tt?nf(v.tt.views):isPosted(v)?"–":"pas encore postée"}</span></a>`).join("")||`<div class="allgood">Rien n'est encore sorti.</div>`}
+function renderRobot(list){const ready=list.filter(i=>i.status==="ready").length,making=list.filter(i=>i.status==="rendering").length,pubs=S.data.published||[];
+  const week=pubs.filter(p=>Date.now()-new Date(p.at)<7*864e5&&p.delay!=null),avgDelay=week.length?Math.round(week.reduce((s,p)=>s+p.delay,0)/week.length):null,tt=pubs.filter(p=>!p.errors.length&&!isPosted(p)).length;
+  $("#flow").innerHTML=[["1","Fabrication","Chaque vidéo est fabriquée la veille de sa sortie, en environ 8 min.",`${ready} prête${ready>1?"s":""}${making?`, ${making} en cours`:""}`],
+    ["2","Sortie à l'heure","À chaque créneau, le robot publie la vidéo prête en 2 à 3 min.",avgDelay==null?"Pas encore mesuré":`${avgDelay} min de retard moyen`],
+    ["3","YouTube","Publiée automatiquement avec son titre et sa légende.",`${pubs.filter(p=>p.youtube).length} en ligne`],
+    ["4","TikTok, par toi","La vidéo et sa légende arrivent sur Telegram : tu la postes. Le robot la repère tout seul sur ton compte.",`${tt} à poster`],
+    ["5","Suivi","Vues, abonnés et alertes toutes les 4 h, récap le dimanche sur Telegram.",`${nf(S.data.subs)} abonnés`]]
+    .map(([n,t,p,big])=>`<div class="stepc"><div class="num">${n}</div><b>${t}</b><p>${p}</p><div class="big">${esc(big)}</div></div>`).join("");
+  const mark=v=>v==null?`<span class="dim">Non envoyée</span>`:v==="ok"||v==="sent"?`<span class="ok">Envoyée</span>`:`<span class="ko">Échec</span>`;
+  $("#sends").innerHTML=pubs.length?`<table class="table"><thead><tr><th>Vidéo</th><th>Sortie</th><th>YouTube</th><th>TikTok (boîte)</th><th>Telegram</th><th>Postée sur TikTok</th></tr></thead><tbody>${
+    pubs.slice(0,15).map(p=>`<tr><td>${esc(p.title)}</td><td class="mut">${dayName(dayKey(new Date(p.at)))}, ${hm(new Date(p.at))}${p.delay>20?` <span class="t-late">(+${p.delay} min)</span>`:""}</td>
+      <td>${p.youtube?`<span class="ok">En ligne</span>`:mark("failed")}</td><td>${mark(p.tiktok)}</td><td>${mark(p.telegram)}</td><td>${p.tt?`<span class="ok">Oui, ${nf(p.tt.views)} vues</span>`:S.posted[p.key]?`<span class="ok">Oui</span>`:`<span class="t-late">Pas encore</span>`}</td></tr>`).join("")}</tbody></table>`:`<p class="mut">Aucune vidéo sortie pour l'instant.</p>`;
+  const runs=S.data.runs||[],ev={schedule:"Réveil programmé",workflow_dispatch:"Lancé par le robot ou le cockpit",push:"Mise à jour du code"};
+  $("#runs").innerHTML=runs.length?`<table class="table"><thead><tr><th>Quand</th><th>Rôle</th><th>Origine</th><th>Résultat</th></tr></thead><tbody>${
+    runs.slice(0,12).map(r=>`<tr><td>${ago(r.created)}</td><td>${esc(r.kind)}</td><td class="mut">${ev[r.event]||esc(r.event)}</td>
+      <td><a href="${esc(r.url)}" target="_blank" rel="noopener">${r.status!=="completed"?`<span class="run">En cours</span>`:r.conclusion==="success"?`<span class="ok">Réussi</span>`:r.conclusion==="cancelled"||r.conclusion==="skipped"?`<span class="dim">Annulé</span>`:`<span class="ko">Échec, voir le détail</span>`}</a></td></tr>`).join("")}</tbody></table>`
+    :`<p class="mut">L'historique des passages apparaîtra à la prochaine mise à jour.</p>`;
+  renderSettings();
+  $("#foot").textContent=`Données mises à jour ${ago(S.data.generated)}`+(S.token?". File d'attente lue en direct.":".")}
+function renderSettings(){const sch=S.schedule||{slots:[]},dis=S.token?"":"disabled";
+  $("#settingsSched").innerHTML=`<h3>Publication</h3>
+    <div class="toggle"><div><b>Mettre en pause</b><div class="note">Plus rien ne sort tant que la pause est active.</div></div><button class="sw2 ${sch.paused?"on":""}" id="pauseSw" role="switch" aria-checked="${!!sch.paused}" aria-label="Pause" ${dis}></button></div>
+    <b>Heures de sortie</b><div class="note">Heure de Paris. Le robot publie dans la demi-heure qui suit.</div>
+    <div id="slots">${(sch.slots||[]).map(s=>`<div class="field"><input type="time" value="${s}" ${dis} aria-label="Heure de sortie"><button class="btn danger" data-del ${dis}>${ICON.trash}Retirer</button></div>`).join("")}</div>
+    <div class="acts" style="margin-top:10px"><button class="btn" id="addSlot" ${dis}>Ajouter une heure</button><button class="btn primary" id="saveSlots" ${dis}>Enregistrer les heures</button></div>${S.token?"":`<div class="lock">Ajoute ta clé GitHub pour modifier ces réglages.</div>`}`;
+  $("#settingsKey").innerHTML=`<h3>Clé GitHub</h3><div class="note" style="margin:6px 0 10px">${S.token?"Enregistrée sur cet appareil : tu peux tout modifier.":"Elle reste sur cet appareil et permet de modifier le programme, les heures et la pause. À faire une fois par appareil."}</div>
+    <div class="field"><input type="password" id="tok" placeholder="github_pat_…" value="${esc(S.token||"")}" autocomplete="off" aria-label="Clé GitHub"></div>
+    <div class="acts"><button class="btn primary" id="saveTok">Enregistrer la clé</button>${S.token?`<button class="btn danger" id="forget">Oublier la clé</button>`:""}</div>
+    ${S.token?"":`<ol class="steps"><li>GitHub : Settings, Developer settings, <b>Fine-grained tokens</b>.</li><li>Dépôts <b>clipforge</b> et <b>clipforge-site</b>.</li><li>Droits <b>Contents</b>, <b>Actions</b>, <b>Workflows</b> en Read and write.</li></ol>`}`;
+  $("#saveTok").onclick=async()=>{const v=$("#tok").value.trim();if(!v)return;S.token=v;store.set("nb_token",v);toast("Clé enregistrée : tu peux modifier");await loadLive();render()};
+  const fg=$("#forget");if(fg)fg.onclick=()=>{S.token=null;store.set("nb_token",null);toast("Clé oubliée sur cet appareil");S.queue=S.schedule=S.posted=null;loadData().then(render)};
+  $("#pauseSw").onclick=()=>doPause(!sch.paused);
+  $("#addSlot").onclick=()=>{const d=document.createElement("div");d.className="field";d.innerHTML=`<input type="time" value="20:00" aria-label="Heure de sortie"><button class="btn danger" data-del>${ICON.trash}Retirer</button>`;$("#slots").append(d);bindDel()};
+  $("#saveSlots").onclick=()=>doSlots([...document.querySelectorAll("#slots input")].map(i=>i.value).filter(Boolean));bindDel()}
+function bindDel(){document.querySelectorAll("#slots [data-del]").forEach(b=>b.onclick=()=>b.parentElement.remove())}
+
+/* onglets */
+function go(v,push=true){S.view=v;document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
+  if(push)history.replaceState(null,"","#"+v);window.scrollTo({top:0});const vid=$("#heroVid");if(vid){v==="jour"?vid.play().catch(()=>{}):vid.pause()}}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["jour","programme","resultats","robot"].includes(h)&&h!==S.view)go(h,false)});
+$("#state").onclick=()=>go("jour");
+
+/* feuilles */
+function openSheet(html,bind){$("#sheetBody").innerHTML=html;$("#scrim").classList.add("on");$("#sheet").classList.add("on");bind&&bind($("#sheetBody"));setTimeout(()=>$("#sheet").querySelector("button:not(:disabled),video")?.focus(),60)}
+function closeSheet(){$("#scrim").classList.remove("on");$("#sheet").classList.remove("on");$("#sheetBody").querySelectorAll("video").forEach(v=>v.pause())}
+$("#scrim").onclick=closeSheet;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+function openDetail(it){const pv=mediaOf(it),[b,c]=statusOf(it),n=(S.queue.items||[]).length,dis=S.token?"":"disabled";
+  openSheet(`<h2>${esc(it.title||label(it.recipe))}</h2><div class="mut">${it.at?`Sortie ${when(it.at)}`:"Pas de date (pause)"}, <span class="${c}">${b.toLowerCase()}</span>, position ${it.pos+1}</div>
+    <div class="detail"><div class="screen" style="--glow:${THEME[it.theme]?.[0]||"#ff4fd8"}88">${pv?`<video src="${esc(pv.preview)}" poster="${esc(pv.thumb)}" controls playsinline loop></video>`:placeholder(it)}</div>
+      <div class="facts"><div><span>Format</span>${esc(label(it.recipe))}</div>${it.theme?`<div><span>Couleurs</span>${esc(THEME[it.theme]?.[1]||it.theme)}</div>`:""}
+        ${it.melody?`<div><span>Musique</span>${esc(it.melody.replace(/_/g," "))}${it.instrument?`, ${esc(it.instrument)}`:""}</div>`:""}${it.duration?`<div><span>Durée</span>${Math.round(it.duration)} s</div>`:""}
+        ${it.status==="failed"&&it.error?`<div><span>Erreur</span>${esc(it.error)}</div>`:""}</div></div>
+    <div class="move"><button class="btn" data-a="left" ${it.pos===0?"disabled":dis}>${ICON.left}Plus tôt</button><button class="btn" data-a="right" ${it.pos>=n-1?"disabled":dis}>Plus tard${ICON.right}</button></div>
+    <div class="acts">${actionButtons()}</div>${lockNote()}`,root=>bindActions(root,it))}
+function openFormats(it){openSheet(`<h2>Changer de format</h2><div class="mut">La vidéo ${it.at?`de ${when(it.at)} `:""}sera refabriquée dans le format choisi, en environ 8 min.</div>
+  <div class="recipes">${S.data.recipes.map(r=>`<button data-r="${r.id}" class="${r.id===it.recipe?"cur":""}">${esc(r.label)}</button>`).join("")}</div>`,
+  root=>root.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{closeSheet();doFormat(it,b.dataset.r)}))}
+
+/* actions */
+async function run(lbl,fn){try{toast(lbl+"…",20000);await fn();await loadLive();render()}catch(e){toast(e.message,5000)}}
+const reset=it=>{it.status="planned";it.rev=(it.rev||0)+1;["asset","title","theme","duration","error","melody","instrument"].forEach(k=>delete it[k]);return it};
+function doReorder(from,to){run("Nouvel ordre",async()=>{const id=(S.queue.items||[])[from]?.id;
+  await mutate("queue.json",{items:[]},q=>{const i=q.items.findIndex(x=>x.id===id);if(i<0)return q;const [x]=q.items.splice(i,1);q.items.splice(Math.min(to,q.items.length),0,x);return q},"cockpit : nouvel ordre");
+  await prepareNow();toast("Ordre enregistré. Les vidéos qui avancent sont fabriquées si besoin.")})}
+function doMove(it,dir){closeSheet();doReorder(it.pos,it.pos+dir)}
+function doRedo(it){closeSheet();run("Nouvelle version demandée",async()=>{await mutate("queue.json",{items:[]},q=>{const x=q.items.find(y=>y.id===it.id);if(x)reset(x);return q},"cockpit : refaire "+it.recipe);
+  await prepareNow();toast("Nouvelle version en fabrication : environ 8 min",5000)})}
+function doFormat(it,r){run("Changement de format",async()=>{await mutate("queue.json",{items:[]},q=>{const x=q.items.find(y=>y.id===it.id);if(x){reset(x);x.recipe=r}return q},"cockpit : format "+r);
+  await prepareNow();toast(`${label(r)} en fabrication : environ 8 min`,5000)})}
+function doRemove(it){closeSheet();run("Vidéo retirée",async()=>{await mutate("queue.json",{items:[]},q=>{q.items=q.items.filter(y=>y.id!==it.id);return q},"cockpit : retirer "+it.recipe);
+  await prepareNow();toast("Vidéo retirée. La suivante prend sa place.")})}
+function togglePosted(key,btn){if(!S.token){go("robot");toast("Ajoute d'abord ta clé GitHub");return}
+  btn.classList.add("on");run("Enregistré",async()=>{await mutate("posted.json",{},p=>{p[key]=true;return p},"cockpit : postee sur TikTok");toast("Notée comme postée sur TikTok")})}
+function doPause(on){run(on?"Mise en pause":"Reprise",async()=>{await mutate("schedule.json",{},s=>({...S.data.schedule,...s,paused:on}),on?"cockpit : pause":"cockpit : reprise");
+  toast(on?"En pause : plus rien ne sort":"C'est reparti : prochaine sortie au prochain créneau",4500)})}
+function crons(slots){const hs=new Set();slots.forEach(s=>{const h=+s.split(":")[0];[1,2].forEach(off=>{const st=((h-off)%24+24)%24;for(let k=0;k<3;k++)hs.add((st+k)%24)})});
+  const a=[...hs].sort((x,y)=>x-y),g=[];let cur=[a[0]];for(const x of a.slice(1)){if(x===cur.at(-1)+1)cur.push(x);else{g.push(cur);cur=[x]}}g.push(cur);
+  return g.map(c=>c.length>1?`7,37 ${c[0]}-${c.at(-1)} * * *`:`7,37 ${c[0]} * * *`)}
+function doSlots(list){const slots=[...new Set(list)].sort();if(!slots.length){toast("Garde au moins une heure de sortie");return}
+  run("Heures enregistrées",async()=>{await mutate("schedule.json",{},s=>({...S.data.schedule,...s,slots,since:slotKey(new Date())}),"cockpit : heures de sortie");
+    let yml=await readText(".github/workflows/daily.yml");
+    yml=yml.replace(/( *# >>> creneaux[^\n]*\n)[\s\S]*?( *# <<< creneaux)/,`$1${crons(slots).map(c=>`    - cron: "${c}"`).join("\n")}\n$2`);
+    if(!(await writeFile(".github/workflows/daily.yml",yml,"cockpit : reveils du robot pour les nouvelles heures")))throw new Error("Réessaie dans un instant");
+    toast(`Sorties à ${slots.map(s=>s.replace(":","h")).join(", ")}`,4500)})}
+
+/* demarrage */
+(async()=>{S.token=store.get("nb_token");
+  try{await loadData()}catch(e){$("#stage").innerHTML=`<div class="allgood">Impossible de charger les données. Réessaie dans un instant.</div>`;return}
+  await loadLive();render();const h=location.hash.slice(1);if(["jour","programme","resultats","robot"].includes(h))go(h,false);
+  setInterval(tick,30e3);const refresh=async()=>{try{await loadData();await loadLive();render()}catch(e){}};
+  setInterval(()=>{if(!document.hidden)refresh()},90e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()})})();
+</script>
+</body>
+</html>
