@@ -1,0 +1,43 @@
+name: Rafraichir le cockpit
+
+# Met a jour le cockpit NeonBounce (vues, abonnes, etat de la file, passages du robot) toutes
+# les 15 minutes. Tourne ici, dans ce depot public, parce que les minutes GitHub y sont gratuites ;
+# le code et les donnees viennent du depot prive clipforge.
+# Secrets de ce depot : CLIPFORGE_TOKEN (cle NeonBounce-cockpit) et YOUTUBE_API_KEY.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cockpit
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: plip08/clipforge
+          token: ${{ secrets.CLIPFORGE_TOKEN }}
+          path: clipforge
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Construire et mettre en ligne
+        working-directory: clipforge
+        env:
+          CLIPFORGE_REPO: plip08/clipforge
+          GH_REPO: plip08/clipforge
+          GITHUB_TOKEN: ${{ secrets.CLIPFORGE_TOKEN }}
+          GH_TOKEN: ${{ secrets.CLIPFORGE_TOKEN }}
+          SITE_TOKEN: ${{ secrets.CLIPFORGE_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          pip install -q requests
+          python tools/cockpit.py all ../out
