@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeonBounce</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="code" style="display:none;background:#fff;border:2px solid #e0245e;border-radius:14px;padding:20px;margin-bottom:28px">
+<h2 style="margin-top:0">Autorisation reçue</h2>
+<p>Copie ce code, puis colle-le dans GitHub (plateforme : <b id="plat"></b>).</p>
+<p><input id="val" readonly style="width:100%;font-size:15px;padding:10px;border:1px solid #ccc;border-radius:8px"></p>
+<p><button id="copy" style="font-size:16px;padding:10px 18px;border:0;border-radius:8px;background:#e0245e;color:#fff;cursor:pointer">Copier le code</button>
+&nbsp; <a id="go" href="https://github.com/plip08/clipforge/actions/workflows/connect.yml" target="_blank">Ouvrir GitHub &rarr; « Run workflow »</a></p>
+<p style="font-size:.85rem;color:#666">Le code n'est valable que quelques minutes et une seule fois.</p>
+</div>
+<header><img src="icon.png" alt="NeonBounce icon"><h1>NeonBounce</h1></header>
+<nav><a href="index.html">Home</a><a href="terms.html">Terms of Service</a><a href="privacy.html">Privacy Policy</a></nav>
+<p>NeonBounce is a personal tool that generates original, satisfying physics simulation videos
+(bouncing balls, marble races, falling towers...) with real physics and royalty-free music.</p>
+<p>Each video is sent to the creator's own TikTok account as a draft, in the TikTok inbox.
+The creator then reviews it, chooses the privacy settings and publishes it from the TikTok app.
+NeonBounce never publishes anything without the creator's action.</p>
+<p>A private dashboard then shows the creator how his own videos perform (views, likes, comments, shares, followers), to learn which video formats work best.</p>
+<p>NeonBounce is used only by its owner for his own TikTok account. It is not offered to the public.</p>
+<footer>Contact: <a href="https://github.com/plip08">github.com/plip08</a></footer>
+<script>
+const q=new URLSearchParams(location.search);const c=q.get('code');
+if(c){document.getElementById('code').style.display='block';document.getElementById('val').value=c;
+const st=(q.get('state')||'').split('-')[0];document.getElementById('plat').textContent=st||'?';
+document.getElementById('copy').onclick=()=>{navigator.clipboard.writeText(c);document.getElementById('copy').textContent='Copié ✓'};}
+const e=q.get('error');if(e){const p=document.createElement('p');p.style.color='#c00';p.textContent='Autorisation refusée : '+e;document.body.prepend(p)}
+</script>
+</body></html>
