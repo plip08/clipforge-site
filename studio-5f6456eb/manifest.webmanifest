@@ -1,0 +1,15 @@
+{
+ "name": "NeonBounce Régie",
+ "short_name": "NeonBounce",
+ "start_url": ".",
+ "display": "standalone",
+ "background_color": "#17122e",
+ "theme_color": "#17122e",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

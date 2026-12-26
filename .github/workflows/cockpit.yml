@@ -1,0 +1,42 @@
+name: Rafraichir le cockpit
+
+# Secours, a lancer a la main seulement. Le cockpit est deja mis a jour par le depot prive clipforge
+# (Releves toutes les 4 h, chaque preparation et chaque publication). L'ancien lancement automatique
+# echouait depuis le 12/12 (cockpit.py deplace de tools/ vers monitoring/) et envoyait un message a
+# chaque fois : retire le 23/12/2026.
+# Secrets de ce depot : CLIPFORGE_TOKEN (cle NeonBounce-cockpit) et YOUTUBE_API_KEY.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cockpit
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: plip08/clipforge
+          token: ${{ secrets.CLIPFORGE_TOKEN }}
+          path: clipforge
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Construire et mettre en ligne
+        working-directory: clipforge
+        env:
+          CLIPFORGE_REPO: plip08/clipforge
+          GH_REPO: plip08/clipforge
+          GITHUB_TOKEN: ${{ secrets.CLIPFORGE_TOKEN }}
+          GH_TOKEN: ${{ secrets.CLIPFORGE_TOKEN }}
+          SITE_TOKEN: ${{ secrets.CLIPFORGE_TOKEN }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          pip install -q requests
+          python monitoring/cockpit.py all ../out
