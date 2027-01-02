@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipforge - Connexion des comptes</title><link rel="stylesheet" href="style.css"><meta name="robots" content="noindex"></head><body>
+<h1>Connecter les comptes</h1>
+<p>1. Clique sur le bouton, autorise l'app. 2. La page de retour affiche un code : copie-le.
+3. Dans GitHub, « Run workflow », choisis la plateforme, colle le code, lance.</p>
+<p><a id="tt" class="btn" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;border-radius:10px;text-decoration:none">Connecter TikTok</a></p>
+<p><a id="yt" class="btn" style="display:inline-block;padding:12px 20px;background:#c00;color:#fff;border-radius:10px;text-decoration:none">Connecter YouTube</a></p>
+<script>
+const R=encodeURIComponent('https://plip08.github.io/clipforge-site/');
+const rnd=()=>Math.random().toString(36).slice(2,10);
+document.getElementById('tt').href='https://www.tiktok.com/v2/auth/authorize/?client_key=sbawf5yqfhp5vfs35b&scope=user.info.basic,video.upload,video.list,user.info.stats&response_type=code&redirect_uri='+R+'&state=tiktok-'+rnd();
+const YT_CLIENT_ID='179487306801-p5i96qb8tn4s0a2gkk5318c9u8srjkt3.apps.googleusercontent.com';
+const y=document.getElementById('yt');
+if(YT_CLIENT_ID){y.href='https://accounts.google.com/o/oauth2/v2/auth?client_id='+YT_CLIENT_ID+'&redirect_uri='+R+'&response_type=code&scope='+encodeURIComponent('https://www.googleapis.com/auth/youtube.upload')+'&access_type=offline&prompt=consent&state=youtube-'+rnd();}
+else{y.style.opacity=.4;y.removeAttribute('href');y.textContent='YouTube : bientôt';}
+</script>
+</body></html>
